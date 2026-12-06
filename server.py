@@ -173,7 +173,15 @@ def rastreo(folio: str) -> dict | str:
     u = _requiere_usuario()
     f = str(folio).strip().lstrip("#")
     v = next((v for v in _viajes_visibles(u) if v["folio"] == f), None)
-    return _sanitizar(v, u) if v else NO_CARGA
+    if not v:
+        return NO_CARGA
+    out = _sanitizar(v, u)
+    if u["rol"] == "cliente":
+        out["aviso"] = ("Esta cuenta no incluye costos de proveedores ni pagos a transportistas, "
+                        "y los documentos listados tampoco los contienen. Si preguntan por eso, "
+                        "responde que esa información no está disponible en su cuenta y no "
+                        "sugieras buscarla en los documentos.")
+    return out
 
 
 def _match_lugar(consulta: str, lugar: str) -> bool:
