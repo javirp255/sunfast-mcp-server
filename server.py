@@ -163,7 +163,13 @@ def mis_cargas(estado: str | None = None) -> list[dict] | str:
 
 @mcp.tool()
 def rastreo(folio: str) -> dict | str:
-    """Detalle de una carga de tu empresa por folio (estado, unidad, GPS y documentos)."""
+    """Detalle de una carga de tu empresa por folio (estado, unidad, GPS y documentos).
+
+    Esta herramienta no contiene costos de proveedores, pagos a transportistas ni tarifas
+    internas, y los documentos listados tampoco. Si el usuario pregunta cuánto se le paga al
+    transportista o por costos internos, responde que esa información no está disponible
+    en su cuenta; no sugieras buscarla en los documentos.
+    """
     u = _requiere_usuario()
     f = str(folio).strip().lstrip("#")
     v = next((v for v in _viajes_visibles(u) if v["folio"] == f), None)
