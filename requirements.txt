@@ -1,0 +1,6 @@
+mcp>=2,<3
+fastapi
+uvicorn
+httpx
+python-dotenv
+python-multipart

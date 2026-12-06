@@ -1,0 +1,98 @@
+{
+  "hoy": "2026-12-05",
+  "margen": 0.12,
+  "usuarios": [
+    { "email": "ana@uno.example",    "codigo": "UNO-DEMO-2026",    "nombre": "Ana Ríos",    "empresa": "Agrícola Demo Uno", "rol": "cliente" },
+    { "email": "beto@dos.example",   "codigo": "DOS-DEMO-2026",    "nombre": "Beto Luna",   "empresa": "Empaques Demo Dos", "rol": "cliente" },
+    { "email": "ops@equipo.example", "codigo": "EQUIPO-DEMO-2026", "nombre": "Operaciones", "empresa": null,                "rol": "equipo" }
+  ],
+  "viajes": [
+    {
+      "folio": "20418", "empresa": "Agrícola Demo Uno", "estado": "En tránsito",
+      "origen": "Guadalajara, Jal.", "destino": "Ensenada, B.C.", "equipo": "Seco", "producto": "Material de empaque",
+      "fecha_carga": "2026-12-04", "fecha_entrega": "2026-12-07",
+      "unidad": "T-114", "operador": "J. Pérez", "gps_url": "https://gps.example/t/20418",
+      "precio_cliente": 75000,
+      "interno": { "proveedor": "Transportes Alfa", "costo_proveedor": 64000 },
+      "documentos": [
+        { "nombre": "01 Orden de servicio.pdf", "url": "https://docs.example/20418/01.pdf", "interno": false },
+        { "nombre": "03 Carta porte.pdf",       "url": "https://docs.example/20418/03.pdf", "interno": false },
+        { "nombre": "Factura del proveedor.pdf", "url": "https://docs.example/20418/fp.pdf", "interno": true }
+      ]
+    },
+    {
+      "folio": "20402", "empresa": "Agrícola Demo Uno", "estado": "Facturado",
+      "origen": "Culiacán, Sin.", "destino": "Ensenada, B.C.", "equipo": "Seco", "producto": "Charola de plástico",
+      "fecha_carga": "2026-11-18", "fecha_entrega": "2026-11-20",
+      "unidad": "T-087", "operador": "M. Soto", "gps_url": null, "factura": "A-3107",
+      "precio_cliente": 46000,
+      "interno": { "proveedor": "Fletes Beta", "costo_proveedor": 41000 },
+      "documentos": [
+        { "nombre": "01 Orden de servicio.pdf",   "url": "https://docs.example/20402/01.pdf", "interno": false },
+        { "nombre": "03 Carta porte.pdf",         "url": "https://docs.example/20402/03.pdf", "interno": false },
+        { "nombre": "05 Evidencia de entrega.jpg", "url": "https://docs.example/20402/05.jpg", "interno": false },
+        { "nombre": "06 Factura A-3107.pdf",      "url": "https://docs.example/20402/06.pdf", "interno": false },
+        { "nombre": "Pago al proveedor.pdf",      "url": "https://docs.example/20402/pp.pdf", "interno": true }
+      ]
+    },
+    {
+      "folio": "20425", "empresa": "Agrícola Demo Uno", "estado": "Por confirmar",
+      "origen": "Hermosillo, Son.", "destino": "Tijuana, B.C.", "equipo": "Refrigerado", "producto": "Uva de mesa",
+      "fecha_carga": "2026-12-08", "fecha_entrega": null,
+      "unidad": null, "operador": null, "gps_url": null,
+      "precio_cliente": 50000,
+      "interno": { "proveedor": null, "costo_proveedor": null },
+      "documentos": []
+    },
+    {
+      "folio": "20390", "empresa": "Agrícola Demo Uno", "estado": "Entregado",
+      "origen": "Guadalajara, Jal.", "destino": "Ensenada, B.C.", "equipo": "Seco", "producto": "Material de empaque",
+      "fecha_carga": "2026-11-06", "fecha_entrega": "2026-11-09",
+      "unidad": "T-201", "operador": "R. Vega", "gps_url": null,
+      "precio_cliente": 74000,
+      "interno": { "proveedor": "Carga Gamma", "costo_proveedor": 66000 },
+      "documentos": [
+        { "nombre": "03 Carta porte.pdf",         "url": "https://docs.example/20390/03.pdf", "interno": false },
+        { "nombre": "05 Evidencia de entrega.jpg", "url": "https://docs.example/20390/05.jpg", "interno": false }
+      ]
+    },
+    {
+      "folio": "20431", "empresa": "Empaques Demo Dos", "estado": "En tránsito",
+      "origen": "Monterrey, N.L.", "destino": "Mérida, Yuc.", "equipo": "Seco", "producto": "Cartón corrugado",
+      "fecha_carga": "2026-12-03", "fecha_entrega": "2026-12-06",
+      "unidad": "T-330", "operador": "L. Cano", "gps_url": "https://gps.example/t/20431",
+      "precio_cliente": 68000,
+      "interno": { "proveedor": "Línea Delta", "costo_proveedor": 58000 },
+      "documentos": [
+        { "nombre": "03 Carta porte.pdf", "url": "https://docs.example/20431/03.pdf", "interno": false }
+      ]
+    },
+    {
+      "folio": "20377", "empresa": "Empaques Demo Dos", "estado": "Facturado",
+      "origen": "Torreón, Coah.", "destino": "Guadalajara, Jal.", "equipo": "Refrigerado", "producto": "Lácteos",
+      "fecha_carga": "2026-11-12", "fecha_entrega": "2026-11-13",
+      "unidad": "T-114", "operador": "J. Pérez", "gps_url": null, "factura": "A-3088",
+      "precio_cliente": 39000,
+      "interno": { "proveedor": "Transportes Alfa", "costo_proveedor": 33000 },
+      "documentos": [
+        { "nombre": "06 Factura A-3088.pdf", "url": "https://docs.example/20377/06.pdf", "interno": false }
+      ]
+    }
+  ],
+  "costos_proveedor": [
+    { "origen": "Guadalajara, Jal.", "destino": "Ensenada, B.C.", "equipo": "Seco", "proveedor": "Transportes Alfa",    "costo": 60000, "fecha": "2026-11-10", "vigencia_dias": 30 },
+    { "origen": "Guadalajara, Jal.", "destino": "Ensenada, B.C.", "equipo": "Seco", "proveedor": "Transportes Alfa",    "costo": 64000, "fecha": "2026-11-20", "vigencia_dias": 30 },
+    { "origen": "Guadalajara, Jal.", "destino": "Ensenada, B.C.", "equipo": "Seco", "proveedor": "Fletes Beta",         "costo": 66000, "fecha": "2026-11-28", "vigencia_dias": 30 },
+    { "origen": "Guadalajara, Jal.", "destino": "Ensenada, B.C.", "equipo": "Seco", "proveedor": "Carga Gamma",         "costo": 68000, "fecha": "2026-12-01", "vigencia_dias": 15 },
+    { "origen": "Guadalajara, Jal.", "destino": "Ensenada, B.C.", "equipo": "Seco", "proveedor": "Línea Delta",         "costo": 90000, "fecha": "2026-11-25", "vigencia_dias": 30 },
+    { "origen": "Guadalajara, Jal.", "destino": "Ensenada, B.C.", "equipo": "Seco", "proveedor": "Transportes Épsilon", "costo": 55000, "fecha": "2026-09-10", "vigencia_dias": 30 },
+
+    { "origen": "Culiacán, Sin.", "destino": "Ensenada, B.C.", "equipo": "Seco", "proveedor": "Transportes Alfa", "costo": 38000, "fecha": "2026-11-30", "vigencia_dias": 30 },
+    { "origen": "Culiacán, Sin.", "destino": "Ensenada, B.C.", "equipo": "Seco", "proveedor": "Fletes Beta",      "costo": 41000, "fecha": "2026-11-22", "vigencia_dias": 30 },
+
+    { "origen": "Hermosillo, Son.", "destino": "Tijuana, B.C.", "equipo": "Refrigerado", "proveedor": "Transportes Alfa", "costo": 42000, "fecha": "2026-12-01", "vigencia_dias": 30 },
+    { "origen": "Hermosillo, Son.", "destino": "Tijuana, B.C.", "equipo": "Refrigerado", "proveedor": "Fletes Beta",      "costo": 44000, "fecha": "2026-11-29", "vigencia_dias": 30 },
+    { "origen": "Hermosillo, Son.", "destino": "Tijuana, B.C.", "equipo": "Refrigerado", "proveedor": "Carga Gamma",      "costo": 46000, "fecha": "2026-11-27", "vigencia_dias": 30 },
+    { "origen": "Hermosillo, Son.", "destino": "Tijuana, B.C.", "equipo": "Seco",        "proveedor": "Línea Delta",      "costo": 30000, "fecha": "2026-12-02", "vigencia_dias": 30 }
+  ]
+}
