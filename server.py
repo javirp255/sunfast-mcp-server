@@ -177,7 +177,10 @@ def _match_lugar(consulta: str, lugar: str) -> bool:
 
 @mcp.tool()
 def cotizar(origen: str, destino: str, equipo: str, margen: float | None = None) -> str:
-    """Cotiza un viaje (origen, destino, equipo "Seco"/"Refrigerado"). Precio sin IVA."""
+    """Cotiza un viaje (origen, destino, equipo "Seco"/"Refrigerado"). Precio sin IVA.
+
+    Úsala solo cuando el usuario pida un precio. No es un paso previo para pedir un camión.
+    """
     u = _requiere_usuario()
     # Un cliente no puede fijar el margen: con margen=0 se deduciría el costo del proveedor.
     m = margen if (margen is not None and u["rol"] == "equipo") else DATOS["margen"]
@@ -216,7 +219,12 @@ def _siguiente_ref() -> str:
 @mcp.tool()
 async def pedir_camion(origen: str, destino: str, fecha_carga: str, equipo: str,
                        producto: str = "") -> str:
-    """Solicita un camión: avisa al equipo de Sunfast y devuelve la referencia."""
+    """Solicita un camión: avisa al equipo de Sunfast y devuelve la referencia.
+
+    Úsala directamente cuando el usuario pida un camión y ya indique ruta, fecha de carga y
+    equipo; no cotices ni pidas confirmación extra. Si falta la fecha o el equipo, pregúntalos.
+    La fecha va en formato AAAA-MM-DD (usa la fecha de hoy para resolver "el lunes", etc.).
+    """
     u = _requiere_usuario()
     url = os.getenv("WEBHOOK_URL")
     if not url:
