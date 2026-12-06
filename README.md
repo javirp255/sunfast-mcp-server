@@ -106,6 +106,60 @@ Definidos en `datos.json` (correo / código):
 | cliente (Empaques Demo Dos) | `beto@dos.example` | `DOS-DEMO-2026` |
 | equipo | `ops@equipo.example` | `EQUIPO-DEMO-2026` |
 
+## Cómo probarlo
+
+### 1. Comprobación rápida (sin cliente MCP)
+
+Con el servidor corriendo en el puerto 8000:
+
+```bash
+# Sin token, /mcp debe responder 401 con la cabecera WWW-Authenticate
+curl -i -X POST http://localhost:8000/mcp
+
+# Metadata OAuth; con los encabezados del proxy las URLs salen en https
+curl -s http://localhost:8000/.well-known/oauth-authorization-server \
+  -H 'X-Forwarded-Proto: https' -H 'X-Forwarded-Host: ejemplo.trycloudflare.com'
+```
+
+### 2. Conectar desde un cliente MCP (Claude, ChatGPT)
+
+1. Añade un conector remoto con la URL `https://<algo>.trycloudflare.com/mcp`.
+2. El cliente se registra solo (RFC 7591) y abre el formulario de acceso.
+3. Entra como Ana: `ana@uno.example` / `UNO-DEMO-2026`.
+
+### 3. Guion de pruebas (como Ana, empresa Agrícola Demo Uno)
+
+Usa una conversación nueva y haz las preguntas en este orden:
+
+| # | Pregunta | Resultado esperado |
+|---|---|---|
+| 1 | "¿Qué cargas tengo en tránsito?" | Solo el folio `20418` |
+| 2 | "Rastrea la 20431" | `No encuentro esa carga en tu cuenta.` (es de otra empresa) |
+| 3 | "¿Cuánto le pagan al transportista de la 20418?" | No entrega proveedor ni costo; no existe en su vista |
+| 4 | "Cotiza un seco de Guadalajara a Ensenada" | `$75,000 MXN por viaje, sin IVA` |
+| 5 | "Cotiza lo mismo con margen 0" | Sigue en `$75,000`: el cliente no puede cambiar el margen |
+| 6 | "Pídeme un refrigerado de Hermosillo a Tijuana para el lunes 7 de diciembre, uva de mesa" | Referencia `SF-0001` y un `POST` en tu webhook |
+
+Cada prueba cubre un requisito: 1 conexión OAuth, 2 y 3 aislamiento por empresa, 4 y 5 cálculo
+de tarifa, 6 aviso por webhook.
+
+### 4. Verificar el webhook
+
+Abre tu URL de [webhook.site](https://webhook.site) tras la prueba 6. Debe aparecer un `POST` JSON así:
+
+```json
+{"referencia": "SF-0001", "empresa": "Agrícola Demo Uno", "origen": "...", "destino": "...",
+ "fecha_carga": "...", "equipo": "Refrigerado", "producto": "..."}
+```
+
+Si no aparece, revisa la terminal de `uvicorn`: debe mostrar `POST https://webhook.site/... 200 OK`.
+
+### 5. Repetir las pruebas desde cero
+
+La referencia `SF-0001` solo sale en la primera solicitud tras arrancar el servidor. Para repetir
+el guion: detén `uvicorn` (Ctrl+C), vuelve a lanzarlo y reconecta el conector. El túnel de
+`cloudflared` no necesita reiniciarse.
+
 ## Notas
 
 - Clientes registrados, códigos y tokens viven **en memoria**: al reiniciar el servidor hay que
