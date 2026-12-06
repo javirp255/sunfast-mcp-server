@@ -69,6 +69,36 @@ def s256(verifier: str) -> str:
     return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
 
 
+CHALLENGE_RE = re.compile(r"^[A-Za-z0-9_-]{43}$")  # SHA-256 en base64url sin relleno
+VERIFIER_RE = re.compile(r"^[A-Za-z0-9\-._~]{43,128}$")  # RFC 7636 §4.1
+LOOPBACK = {"localhost", "127.0.0.1", "[::1]"}
+BAD_SCHEMES = {"javascript", "data", "file", "vbscript", "about", "blob"}
+
+
+def redirect_uri_valida(uri: str) -> bool:
+    """URI absoluta, sin fragmento; https (o http solo en loopback). Rechaza esquemas peligrosos."""
+    if not isinstance(uri, str) or len(uri) > 2048:
+        return False
+    try:
+        p = urlsplit(uri)
+    except ValueError:
+        return False
+    if not p.scheme or p.fragment or p.scheme.lower() in BAD_SCHEMES:
+        return False
+    if p.scheme == "http":
+        return (p.hostname or "").lower() in {h.strip("[]") for h in LOOPBACK}
+    if p.scheme == "https":
+        return bool(p.hostname)
+    return True  # esquemas propios de apps nativas (p. ej. cursor://)
+
+
+def purgar_expirados() -> None:
+    ahora = time.time()
+    for store in (AUTH_CODES, TOKENS):
+        for k in [k for k, v in store.items() if v["expires"] < ahora]:
+            store.pop(k, None)
+
+
 def redirect_with(uri: str, params: dict) -> RedirectResponse:
     sep = "&" if urlsplit(uri).query else "?"
     return RedirectResponse(f"{uri}{sep}{urlencode(params)}", status_code=302)
@@ -254,12 +284,17 @@ async def register(request: Request):
     except Exception:
         return oauth_error("invalid_client_metadata", "JSON inválido")
     uris = body.get("redirect_uris")
-    if not isinstance(uris, list) or not uris or not all(isinstance(u, str) and u for u in uris):
+    if not isinstance(uris, list) or not uris or len(uris) > 10:
         return oauth_error("invalid_redirect_uri", "redirect_uris es obligatorio")
+    if not all(redirect_uri_valida(u) for u in uris):
+        return oauth_error("invalid_redirect_uri",
+                           "redirect_uri debe ser absoluto, sin fragmento, https (o http en localhost)")
+    if len(CLIENTS) >= 1000:
+        return oauth_error("invalid_client_metadata", "Demasiados clientes registrados", 429)
     client_id = secrets.token_urlsafe(24)
     info = {
         "client_id": client_id,
-        "client_name": body.get("client_name", "cliente"),
+        "client_name": str(body.get("client_name", "cliente"))[:100],
         "redirect_uris": uris,
         "grant_types": ["authorization_code"],
         "response_types": ["code"],
@@ -294,7 +329,11 @@ color:#fff;font-size:1rem;font-weight:600;cursor:pointer}}.err{{color:#b00020;fo
 <label for="email">Correo</label><input id="email" name="email" type="email" required autofocus>
 <label for="codigo">Código de acceso</label><input id="codigo" name="codigo" type="password" required>
 {hidden}<button type="submit">Conectar</button></form></body></html>"""
-    return HTMLResponse(page)
+    return HTMLResponse(page, headers={
+        "X-Frame-Options": "DENY",
+        "Content-Security-Policy": "frame-ancestors 'none'",
+        "Cache-Control": "no-store",
+    })
 
 
 def validate_authorize(p: dict) -> tuple[dict | None, str]:
@@ -310,6 +349,8 @@ def validate_authorize(p: dict) -> tuple[dict | None, str]:
         return None, "code_challenge (PKCE) es obligatorio"
     if p.get("code_challenge_method", "S256") != "S256":
         return None, "solo se admite code_challenge_method=S256"
+    if not CHALLENGE_RE.match(p["code_challenge"]):
+        return None, "code_challenge inválido (se espera SHA-256 en base64url)"
     return client, ""
 
 
@@ -340,10 +381,11 @@ async def authorize_post(
     if err:
         return HTMLResponse(f"<h3>Solicitud inválida</h3><p>{html.escape(err)}</p>", status_code=400)
 
+    purgar_expirados()
     email_n = email.strip().lower()
     user = next(
         (u for u in DATOS["usuarios"]
-         if u["email"].lower() == email_n and secrets.compare_digest(u["codigo"], codigo.strip())),
+         if u["email"].lower() == email_n and secrets.compare_digest(u["codigo"].encode(), codigo.strip().encode())),
         None,
     )
     if not user:
@@ -378,7 +420,8 @@ async def token(
         return oauth_error("invalid_grant", "client_id no coincide")
     if redirect_uri and redirect_uri != rec["redirect_uri"]:
         return oauth_error("invalid_grant", "redirect_uri no coincide")
-    if not code_verifier or not secrets.compare_digest(s256(code_verifier), rec["code_challenge"]):
+    if not VERIFIER_RE.match(code_verifier) or not secrets.compare_digest(
+            s256(code_verifier).encode(), rec["code_challenge"].encode()):
         return oauth_error("invalid_grant", "code_verifier inválido (PKCE)")
 
     u = rec["user"]
